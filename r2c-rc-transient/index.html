@@ -141,12 +141,18 @@
           tau
         };
       } else {
+        // Input V0·δ(t). At t = 0 both capacitors act as shorts, so the impulse drives
+        // i = (V0/2R)·δ(t) through the two resistors and Vout = i·R + Vc picks up (V0/2)·δ(t).
+        // The fields below are the finite parts for t > 0; the impulse areas are returned separately.
         return {
           vin: t < 0.05 ? V0 * 20 : 0,
           vout: (V0 / (8 * R * C)) * e,
           v2c: (V0 / (4 * R * C)) * e,
           vc: (V0 / (2 * R * C)) * e,
           i_mA: -(3 * V0 / (8 * R * R * C)) * e * 1000,
+          inPulse: t < 0.05,
+          iImpulse_mAs: (V0 / (2 * R)) * 1000,
+          voutImpulse_Vs: V0 / 2,
           tau
         };
       }
@@ -255,7 +261,7 @@
       ctx.fillStyle = '#2563eb'; ctx.fillText('−', inX - 4, srcY + 16);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui';
       ctx.fillText('Vin', inX + 32, srcY - 4);
-      ctx.fillText(vals.vin.toFixed(1) + ' V', inX + 32, srcY + 12);
+      ctx.fillText(vals.inPulse ? 'impulse' : vals.vin.toFixed(1) + ' V', inX + 32, srcY + 12);
 
       // Components
       drawResistor(ctx, inX, topY, 175, topY, 'R');
@@ -270,7 +276,7 @@
       ctx.font = 'bold 14px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText('Vout', outX, topY - 30);
-      ctx.fillText(vals.vout.toFixed(2) + ' V', outX, topY - 12);
+      ctx.fillText(vals.inPulse ? 'impulse' : vals.vout.toFixed(2) + ' V', outX, topY - 12);
       ctx.textAlign = 'left';
 
       // Shunt branch (R + C)
@@ -318,7 +324,10 @@
       ctx.strokeRect(15, 415, 410, 36);
       ctx.fillStyle = '#1e293b';
       ctx.font = 'bold 12px system-ui';
-      ctx.fillText('τ = ' + vals.tau.toFixed(2) + ' s   |   Current i(t) = ' + vals.i_mA.toFixed(2) + ' mA', 28, 437);
+      const iText = vals.inPulse
+        ? 'i(t) = impulse, ' + vals.iImpulse_mAs.toFixed(2) + ' mA·s of charge pushed forward'
+        : 'Current i(t) = ' + vals.i_mA.toFixed(2) + ' mA';
+      ctx.fillText('τ = ' + vals.tau.toFixed(2) + ' s   |   ' + iText, 28, 437);
     }
 
     function drawPlot(canvasId, datasets, yLabel, markerT) {
@@ -333,6 +342,10 @@
         if (pt.y < minY) minY = pt.y;
         if (pt.y > maxY) maxY = pt.y;
       }));
+      // Impulses are drawn as arrows taller than every finite value
+      const hasImpulse = datasets.some(ds => ds.impulse);
+      const arrowTop = 1.25 * Math.max(maxY, -minY);
+      if (hasImpulse) maxY = Math.max(maxY, arrowTop);
       if (maxY === minY) maxY += 1;
       const rangeY = maxY - minY;
       minY -= rangeY * 0.12;
@@ -380,6 +393,19 @@
         ctx.setLineDash([]);
       });
 
+      // Dirac impulses at t = 0, labelled with their area
+      datasets.forEach(ds => {
+        if (!ds.impulse) return;
+        const x = toX(0), yBase = toY(0), yTip = toY(arrowTop);
+        ctx.strokeStyle = ds.color;
+        ctx.fillStyle = ds.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x, yBase); ctx.lineTo(x, yTip + 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, yTip); ctx.lineTo(x - 5, yTip + 10); ctx.lineTo(x + 5, yTip + 10); ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillText('δ(t) × ' + ds.impulse, x + 9, yTip + 10);
+      });
+
       // Vertical time cursor
       const mx = toX(markerT);
       ctx.strokeStyle = '#0f172a';
@@ -395,7 +421,7 @@
       const C_mF = parseFloat(document.getElementById('slider-c').value);
       const C = C_mF * 1e-3;
 
-      document.getElementById('val-v0').textContent = V0.toFixed(1) + ' V';
+      document.getElementById('val-v0').textContent = V0.toFixed(1) + (mode === 'Ramp' ? ' V/s' : mode === 'Impulse' ? ' V·s' : ' V');
       document.getElementById('val-r').textContent = R.toFixed(0) + ' Ω';
       document.getElementById('val-c').textContent = C_mF.toFixed(1) + ' mF';
       document.getElementById('time-scrubber').value = currentTime;
@@ -415,13 +441,13 @@
       drawCircuit(V0, R, C, nowVals);
 
       drawPlot('voltageCanvas', [
-        { data: voutData, color: '#2563eb' },
+        { data: voutData, color: '#2563eb', impulse: mode === 'Impulse' ? (V0 / 2).toFixed(2) + ' V·s' : null },
         { data: v2cData, color: '#f97316', dash: [5, 3] },
         { data: vcData, color: '#16a34a', dash: [2, 2] }
       ], 'Voltage (V)', currentTime);
 
       drawPlot('currentCanvas', [
-        { data: iData, color: '#dc2626' }
+        { data: iData, color: '#dc2626', impulse: mode === 'Impulse' ? ((V0 / (2 * R)) * 1000).toFixed(2) + ' mA·s' : null }
       ], 'Current (mA)', currentTime);
     }
 
@@ -438,7 +464,8 @@
         const R = parseFloat(document.getElementById('slider-r').value);
         const C = parseFloat(document.getElementById('slider-c').value) * 1e-3;
         const vals = getValuesAt(currentTime, V0, R, C);
-        dotPhase += vals.i_mA * dt * 25;
+        const iAnim = vals.inPulse ? vals.iImpulse_mAs / 0.05 : vals.i_mA;
+        dotPhase += iAnim * dt * 25;
 
         updateAll();
       }

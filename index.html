@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RC Circuit Simulators</title>
+  <meta name="description" content="Interactive, browser-based RC circuit simulators: transient waveforms, animated schematics and live node voltages." />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 40px 20px; background: #f1f5f9; color: #0f172a; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: 1.9rem; }
+    header p { margin: 0 0 28px; color: #64748b; max-width: 640px; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .card { display: flex; flex-direction: column; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; text-decoration: none; color: inherit; box-shadow: 0 2px 10px rgba(0,0,0,0.04); transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .card:hover { border-color: #2563eb; box-shadow: 0 6px 20px rgba(37,99,235,0.12); transform: translateY(-2px); }
+    .card svg { width: 100%; height: auto; margin-bottom: 14px; background: #f8fafc; border-radius: 8px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.05rem; }
+    .card p { margin: 0 0 14px; color: #475569; font-size: 0.9rem; line-height: 1.45; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 0.75rem; font-weight: 600; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px; }
+    .soon { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 220px; border: 2px dashed #cbd5e1; border-radius: 12px; color: #94a3b8; font-weight: 600; font-size: 0.9rem; padding: 18px; }
+    footer { margin-top: 36px; color: #94a3b8; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>RC Circuit Simulators</h1>
+      <p>Interactive simulators for RC networks: drive the circuit with different inputs, scrub through time, and watch currents, capacitor charge and node voltages evolve alongside the waveforms.</p>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="r2c-rc-transient/">
+        <svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M40 35 V60 M40 100 V128 H190 M40 35 H62 l4 -7 l8 14 l8 -14 l8 14 l8 -14 l4 7 H142 M150 35 H252 M190 35 V48 l7 4 l-14 8 l14 8 l-14 8 l7 4 V90 M190 98 V128 M178 128 H202 M183 134 H197 M188 140 H192"/>
+            <circle cx="40" cy="80" r="20" fill="#fff"/>
+          </g>
+          <g stroke-width="3.2" stroke-linecap="round">
+            <path d="M142 23 V47 M150 23 V47" stroke="#f97316"/>
+            <path d="M178 90 H202 M178 98 H202" stroke="#16a34a"/>
+          </g>
+          <circle cx="252" cy="35" r="4" fill="#2563eb"/>
+          <g font-size="11" font-weight="700" font-family="system-ui, sans-serif">
+            <text x="74" y="56" fill="#0f172a">R</text>
+            <text x="138" y="62" fill="#f97316">2C</text>
+            <text x="208" y="70" fill="#0f172a">R</text>
+            <text x="208" y="98" fill="#16a34a">C</text>
+            <text x="238" y="24" fill="#2563eb">Vout</text>
+            <text x="35" y="76" fill="#dc2626">+</text>
+            <text x="35" y="92" fill="#2563eb">&#8722;</text>
+          </g>
+        </svg>
+        <h2>R&ndash;2C series / R&ndash;C shunt transient</h2>
+        <p>Step, ramp and impulse response with an animated schematic, capacitor charge and polarity, live node voltages and a time scrubber. &tau; = (4/3)RC.</p>
+        <div class="tags">
+          <span class="tag">Transient</span>
+          <span class="tag">Step / Ramp / Impulse</span>
+          <span class="tag">Animated</span>
+        </div>
+      </a>
+
+      <div class="soon">More simulators coming soon</div>
+    </main>
+
+    <footer>Each simulator is a single self-contained HTML page &mdash; nothing to install, runs in any modern browser.</footer>
+  </div>
+</body>
+</html>
